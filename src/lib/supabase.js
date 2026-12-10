@@ -364,8 +364,35 @@ export function subscribeRealtime({ onScoreInsert, onPresenceChange, onNewRecord
       onlineCount = Object.keys(state).length;
       if (onPresenceChange) onPresenceChange(onlineCount);
     })
-    .on('broadcast', { event: 'new_record' }, ({ payload }) => {
-      if (payload && onNewRecord) onNewRecord(payload);
+    .on('broadcast', { event: 'new_record' }, async ({ payload }) => {
+      if (!payload || !onNewRecord || !payload.gameId || !payload.username) return;
+      const reportedScore = Number(payload.score) || 0;
+      if (reportedScore <= 0) return;
+
+      const { data: topRow, error } = await client
+        .from('leaderboard')
+        .select('game, username, country, best')
+        .eq('game', String(payload.gameId))
+        .order('best', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (
+        error ||
+        !topRow ||
+        topRow.username !== payload.username ||
+        topRow.best < reportedScore
+      ) {
+        return;
+      }
+
+      onNewRecord({
+        gameId: topRow.game,
+        gameTitle: payload.gameTitle || topRow.game.toUpperCase(),
+        username: topRow.username,
+        country: topRow.country || '🌍',
+        score: topRow.best,
+      });
     })
     .subscribe(async (status) => {
       if (status === 'SUBSCRIBED') {
