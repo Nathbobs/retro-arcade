@@ -73,6 +73,13 @@ export function createInputManager() {
 
   function handleKeyDown(e) {
     if (isEditableFocused()) return;
+    if (
+      e.code === 'Enter' &&
+      document.activeElement?.tagName === 'BUTTON' &&
+      !document.activeElement.hasAttribute('data-btn')
+    ) {
+      return;
+    }
     const btn = KEY_MAP[e.code];
     if (!btn) return;
     e.preventDefault();
