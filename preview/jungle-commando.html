@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <title>JUNGLE COMMANDO — preview</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+      color: #33ff99;
+      font-family: monospace;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    canvas {
+      width: min(960px, 96vw, calc(82vh * 4 / 3));
+      height: auto;
+      aspect-ratio: 4 / 3;
+      image-rendering: pixelated;
+      border: 2px solid #0d4f3c;
+      background: #000;
+    }
+    .hud-bar {
+      min-height: 1.4em;
+      font-size: 14px;
+      text-align: center;
+    }
+    .status {
+      color: #ff2a6d;
+      font-weight: bold;
+    }
+    .controls {
+      color: #6b9e88;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="320" height="240"></canvas>
+  <div id="status" class="hud-bar status"></div>
+  <div class="controls">&larr; &rarr; move &middot; Z = shoot (A) &middot; X = jump (B) &middot; Enter = restart</div>
+  <script type="module">
+    import game from '../src/games/jungle-commando.js';
+
+    const canvas = document.getElementById('screen');
+    const ctx = canvas.getContext('2d');
+    const statusEl = document.getElementById('status');
+
+    document.title = `${game.title} — preview`;
+
+    const input = {
+      up: false,
+      down: false,
+      left: false,
+      right: false,
+      a: false,
+      b: false,
+    };
+
+    const keyMap = {
+      ArrowUp: 'up',
+      ArrowDown: 'down',
+      ArrowLeft: 'left',
+      ArrowRight: 'right',
+      KeyZ: 'a',
+      KeyX: 'b',
+    };
+
+    function clearInput() {
+      input.up = false;
+      input.down = false;
+      input.left = false;
+      input.right = false;
+      input.a = false;
+      input.b = false;
+    }
+
+    function restart() {
+      game.init(ctx, canvas.width, canvas.height);
+      statusEl.textContent = '';
+    }
+
+    addEventListener('keydown', (e) => {
+      if (e.code === 'Enter' && game.over) {
+        e.preventDefault();
+        restart();
+        return;
+      }
+      const mapped = keyMap[e.code];
+      if (!mapped) return;
+      input[mapped] = true;
+      e.preventDefault();
+    });
+
+    addEventListener('keyup', (e) => {
+      const mapped = keyMap[e.code];
+      if (!mapped) return;
+      input[mapped] = false;
+      e.preventDefault();
+    });
+
+    addEventListener('blur', clearInput);
+
+    restart();
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = (now - last) / 1000;
+      last = now;
+
+      game.update(dt, input);
+      game.draw(ctx);
+
+      if (game.over) {
+        statusEl.textContent = `GAME OVER — score: ${game.score} — press Enter to restart`;
+      } else if (statusEl.textContent) {
+        statusEl.textContent = '';
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
