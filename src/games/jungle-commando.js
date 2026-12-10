@@ -305,7 +305,7 @@ function updatePlayer(dt, input, aPressed, bPressed) {
   // Shoot horizontally forward on A press
   if (aPressed && p.shootTimer <= 0 && state.playerBullets.length < MAX_PLAYER_BULLETS) {
     state.playerBullets.push({
-      x: p.x + PLAYER_W + 2,
+      x: p.x + PLAYER_W - 2,
       y: p.y + 9,
       w: 6,
       h: 2,
@@ -447,17 +447,19 @@ function updateBullets(dt) {
   // Player bullets
   for (let i = state.playerBullets.length - 1; i >= 0; i--) {
     const b = state.playerBullets[i];
+    const prevX = b.x;
     b.x += b.vx * dt;
 
-    if (b.x > W + 8) {
+    if (prevX > W + 8) {
       state.playerBullets.splice(i, 1);
       continue;
     }
 
+    const sweepW = (b.x - prevX) + b.w;
     let hit = false;
     for (let j = state.enemies.length - 1; j >= 0; j--) {
       const e = state.enemies[j];
-      if (rectsOverlap(b.x, b.y, b.w, b.h, e.x, e.y, e.w, e.h)) {
+      if (rectsOverlap(prevX, b.y, sweepW, b.h, e.x, e.y, e.w, e.h)) {
         hit = true;
         e.hp -= 1;
         e.hitFlash = 0.08;
@@ -474,7 +476,7 @@ function updateBullets(dt) {
       }
     }
 
-    if (hit) {
+    if (hit || b.x > W + 8) {
       state.playerBullets.splice(i, 1);
     }
   }
