@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>RETRO ARCADE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="arcade-room">
+      <main class="cabinet" aria-label="Retro Arcade Cabinet">
+        <!-- Left & Right Retro Striped Side Panels -->
+        <div class="side-panel side-panel--left" aria-hidden="true"></div>
+        <div class="side-panel side-panel--right" aria-hidden="true"></div>
+
+        <div class="cabinet-core">
+          <!-- TOP: Illuminated Neon Marquee -->
+          <header class="marquee">
+            <div class="marquee-bolts" aria-hidden="true"></div>
+            <div class="marquee-glow">
+              <h1 class="marquee-title">RETRO ARCADE</h1>
+              <span id="mobile-online-status" class="mobile-online-pill"></span>
+            </div>
+            <div id="marquee-toast" class="marquee-toast" role="status" aria-live="polite"></div>
+          </header>
+
+          <!-- MIDDLE: CRT Screen + Cabinet LED High Score Panel + Control Panel -->
+          <div class="cabinet-body">
+            <!-- CRT Bezel & 320x240 Screen -->
+            <section class="crt-stage" aria-label="Arcade CRT Screen">
+              <div class="crt-bezel">
+                <div class="crt-screen">
+                  <canvas id="crt-canvas" width="320" height="240"></canvas>
+                  <div id="crt-overlay" class="crt-overlay"></div>
+                  <div class="crt-scanlines" aria-hidden="true"></div>
+                  <div class="crt-vignette" aria-hidden="true"></div>
+                </div>
+                <div class="bezel-brand" aria-hidden="true">
+                  <span class="power-led"></span>
+                  <span>SUPER CRT-240</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Cabinet-Mounted LED High Score Panel -->
+            <aside class="led-panel" aria-label="Global High Scores">
+              <div class="led-header">
+                <div class="led-title">HIGH SCORES</div>
+                <div id="hs-mode-badge" class="led-badge">LIVE GLOBAL</div>
+              </div>
+              <div id="hs-game-title" class="led-game-name">BOUNCE</div>
+              <div id="hs-list" class="hs-list">
+                <div class="hs-empty">LOADING...</div>
+              </div>
+              <div class="led-footer">
+                <div id="online-status" class="online-status">🟢 0 players online</div>
+              </div>
+            </aside>
+
+            <!-- BOTTOM (Desktop) / SPLIT SIDES (Mobile Landscape): Angled Control Panel -->
+            <section class="control-panel" aria-label="Arcade Controls">
+              <div class="control-deck">
+                <!-- LEFT: Ball-Top Joystick D-Pad -->
+                <div class="ctrl-left">
+                  <div class="joystick-well">
+                    <div class="dpad" role="group" aria-label="Directional Pad">
+                      <button
+                        type="button"
+                        class="dpad-btn dpad-up"
+                        data-btn="up"
+                        aria-label="Up"
+                      >
+                        ▲
+                      </button>
+                      <button
+                        type="button"
+                        class="dpad-btn dpad-left"
+                        data-btn="left"
+                        aria-label="Left"
+                      >
+                        ◀
+                      </button>
+                      <div class="joystick-ball" aria-hidden="true"></div>
+                      <button
+                        type="button"
+                        class="dpad-btn dpad-right"
+                        data-btn="right"
+                        aria-label="Right"
+                      >
+                        ▶
+                      </button>
+                      <button
+                        type="button"
+                        class="dpad-btn dpad-down"
+                        data-btn="down"
+                        aria-label="Down"
+                      >
+                        ▼
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CENTER: START / SELECT + Glowing INSERT COIN Slot -->
+                <div class="ctrl-center">
+                  <div class="sys-buttons">
+                    <div class="sys-btn-wrap">
+                      <button
+                        type="button"
+                        class="sys-btn"
+                        data-btn="select"
+                        aria-label="Select"
+                      ></button>
+                      <span class="ctrl-label">SELECT</span>
+                    </div>
+                    <div class="sys-btn-wrap">
+                      <button
+                        type="button"
+                        class="sys-btn sys-btn--start"
+                        data-btn="start"
+                        aria-label="Start"
+                      ></button>
+                      <span class="ctrl-label">START</span>
+                    </div>
+                  </div>
+                  <div class="coin-slot" aria-hidden="true">
+                    <div class="coin-slit"></div>
+                    <div class="coin-glow">INSERT COIN</div>
+                  </div>
+                </div>
+
+                <!-- RIGHT: Slanted Arcade Buttons A (Red) & B (Blue) -->
+                <div class="ctrl-right">
+                  <div class="action-buttons" role="group" aria-label="Action Buttons">
+                    <div class="arcade-btn-wrap arcade-btn-wrap--b">
+                      <button
+                        type="button"
+                        class="arcade-btn arcade-btn--b"
+                        data-btn="b"
+                        aria-label="Button B"
+                      >
+                        B
+                      </button>
+                      <span class="ctrl-label">B · X</span>
+                    </div>
+                    <div class="arcade-btn-wrap arcade-btn-wrap--a">
+                      <button
+                        type="button"
+                        class="arcade-btn arcade-btn--a"
+                        data-btn="a"
+                        aria-label="Button A"
+                      >
+                        A
+                      </button>
+                      <span class="ctrl-label">A · Z</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Portrait: Machine-Styled Rotate Prompt -->
+    <div class="rotate-overlay" role="dialog" aria-label="Rotate your device">
+      <div class="rotate-cabinet">
+        <div class="rotate-marquee">RETRO ARCADE</div>
+        <div class="crt-bezel rotate-bezel">
+          <div class="crt-screen rotate-screen">
+            <div class="rotate-content">
+              <div class="rotate-icon" aria-hidden="true">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                  <rect x="6" y="3" width="12" height="18" rx="2" />
+                  <line x1="10" y1="18" x2="14" y2="18" />
+                </svg>
+              </div>
+              <div class="rotate-title">ROTATE YOUR DEVICE</div>
+              <div class="rotate-sub">TURN TO LANDSCAPE TO PLAY</div>
+            </div>
+            <div class="crt-scanlines" aria-hidden="true"></div>
+            <div class="crt-vignette" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
