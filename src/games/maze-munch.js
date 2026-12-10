@@ -199,7 +199,10 @@ function handleInput(input) {
       break;
     }
   }
-  if (!chosen) {
+  const bufferedHeld = DIRS.some(
+    (d) => d.dx === player.bufferedDx && d.dy === player.bufferedDy && cur[d.name]
+  );
+  if (!chosen && !bufferedHeld) {
     for (const d of DIRS) {
       if (cur[d.name]) {
         chosen = d;
