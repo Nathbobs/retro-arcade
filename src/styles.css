@@ -1295,7 +1295,7 @@ body {
   }
 
   .action-buttons {
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: center;
     gap: 12px;
   }
@@ -1306,11 +1306,11 @@ body {
   }
 
   .arcade-btn-wrap--a {
-    transform: translateX(10px);
+    transform: translateX(-10px);
   }
 
   .arcade-btn-wrap--b {
-    transform: translateX(-10px);
+    transform: translateX(10px);
   }
 
   .arcade-btn {

@@ -68,8 +68,64 @@
             <!-- BOTTOM (Desktop) / SPLIT SIDES (Mobile Landscape): Angled Control Panel -->
             <section class="control-panel" aria-label="Arcade Controls">
               <div class="control-deck">
-                <!-- LEFT: Ball-Top Joystick D-Pad -->
+                <!-- LEFT: Slanted Arcade Buttons A (Red) & B (Blue) -->
                 <div class="ctrl-left">
+                  <div class="action-buttons" role="group" aria-label="Action Buttons">
+                    <div class="arcade-btn-wrap arcade-btn-wrap--a">
+                      <button
+                        type="button"
+                        class="arcade-btn arcade-btn--a"
+                        data-btn="a"
+                        aria-label="Button A"
+                      >
+                        A
+                      </button>
+                      <span class="ctrl-label">A · Z</span>
+                    </div>
+                    <div class="arcade-btn-wrap arcade-btn-wrap--b">
+                      <button
+                        type="button"
+                        class="arcade-btn arcade-btn--b"
+                        data-btn="b"
+                        aria-label="Button B"
+                      >
+                        B
+                      </button>
+                      <span class="ctrl-label">B · X</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CENTER: START / SELECT + Glowing INSERT COIN Slot -->
+                <div class="ctrl-center">
+                  <div class="sys-buttons">
+                    <div class="sys-btn-wrap">
+                      <button
+                        type="button"
+                        class="sys-btn"
+                        data-btn="select"
+                        aria-label="Select"
+                      ></button>
+                      <span class="ctrl-label">SELECT</span>
+                    </div>
+                    <div class="sys-btn-wrap">
+                      <button
+                        type="button"
+                        class="sys-btn sys-btn--start"
+                        data-btn="start"
+                        aria-label="Start"
+                      ></button>
+                      <span class="ctrl-label">START</span>
+                    </div>
+                  </div>
+                  <div class="coin-slot" aria-hidden="true">
+                    <div class="coin-slit"></div>
+                    <div class="coin-glow">INSERT COIN</div>
+                  </div>
+                </div>
+
+                <!-- RIGHT: Ball-Top Joystick D-Pad -->
+                <div class="ctrl-right">
                   <div class="joystick-well">
                     <div class="dpad" role="group" aria-label="Directional Pad">
                       <button
@@ -105,62 +161,6 @@
                       >
                         ▼
                       </button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- CENTER: START / SELECT + Glowing INSERT COIN Slot -->
-                <div class="ctrl-center">
-                  <div class="sys-buttons">
-                    <div class="sys-btn-wrap">
-                      <button
-                        type="button"
-                        class="sys-btn"
-                        data-btn="select"
-                        aria-label="Select"
-                      ></button>
-                      <span class="ctrl-label">SELECT</span>
-                    </div>
-                    <div class="sys-btn-wrap">
-                      <button
-                        type="button"
-                        class="sys-btn sys-btn--start"
-                        data-btn="start"
-                        aria-label="Start"
-                      ></button>
-                      <span class="ctrl-label">START</span>
-                    </div>
-                  </div>
-                  <div class="coin-slot" aria-hidden="true">
-                    <div class="coin-slit"></div>
-                    <div class="coin-glow">INSERT COIN</div>
-                  </div>
-                </div>
-
-                <!-- RIGHT: Slanted Arcade Buttons A (Red) & B (Blue) -->
-                <div class="ctrl-right">
-                  <div class="action-buttons" role="group" aria-label="Action Buttons">
-                    <div class="arcade-btn-wrap arcade-btn-wrap--b">
-                      <button
-                        type="button"
-                        class="arcade-btn arcade-btn--b"
-                        data-btn="b"
-                        aria-label="Button B"
-                      >
-                        B
-                      </button>
-                      <span class="ctrl-label">B · X</span>
-                    </div>
-                    <div class="arcade-btn-wrap arcade-btn-wrap--a">
-                      <button
-                        type="button"
-                        class="arcade-btn arcade-btn--a"
-                        data-btn="a"
-                        aria-label="Button A"
-                      >
-                        A
-                      </button>
-                      <span class="ctrl-label">A · Z</span>
                     </div>
                   </div>
                 </div>
