@@ -352,7 +352,8 @@ async function boot() {
   updateOnlineBadge(isOffline() ? 0 : 1);
 
   if (!isOffline()) {
-    const topRes = await fetchTopScoreByGame();
+    const gameIds = games.map((g) => g.id);
+    const topRes = await fetchTopScoreByGame(gameIds);
     if (!topRes.offline) {
       topByGame = topRes.byGame;
       if (mode === 'attract') {
@@ -368,7 +369,7 @@ async function boot() {
         if (!newScore || !currentGame || newScore.game === currentGame.id) {
           refreshSideLeaderboard();
         }
-        fetchTopScoreByGame().then((res) => {
+        fetchTopScoreByGame(gameIds).then((res) => {
           if (!res.offline) {
             topByGame = res.byGame;
           }

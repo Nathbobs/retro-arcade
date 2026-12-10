@@ -219,23 +219,34 @@ export async function fetchLeaderboard(gameId) {
   }
 }
 
-export async function fetchTopScoreByGame() {
+export async function fetchTopScoreByGame(gameIds = []) {
   if (offline || !client) {
     return { byGame: {}, offline: true };
   }
 
   try {
-    const { data, error } = await client
-      .from('leaderboard')
-      .select('game, username, country, best')
-      .order('best', { ascending: false })
-      .limit(100);
+    const ids = Array.isArray(gameIds) ? gameIds.filter(Boolean) : [];
+    if (ids.length === 0) {
+      return { byGame: {}, offline: false };
+    }
 
-    if (error) throw error;
+    const results = await Promise.all(
+      ids.map((id) =>
+        client
+          .from('leaderboard')
+          .select('game, username, country, best')
+          .eq('game', id)
+          .order('best', { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      )
+    );
+
     const byGame = {};
-    for (const row of data || []) {
-      if (!byGame[row.game] || row.best > byGame[row.game].best) {
-        byGame[row.game] = row;
+    for (const { data, error } of results) {
+      if (error) throw error;
+      if (data) {
+        byGame[data.game] = data;
       }
     }
     return { byGame, offline: false };
