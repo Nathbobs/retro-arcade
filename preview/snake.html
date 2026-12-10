@@ -20,8 +20,8 @@
         gap: 12px;
       }
       canvas {
-        width: 960px;
-        height: 720px;
+        width: min(960px, 100vw, calc((100vh - 80px) * 4 / 3));
+        height: auto;
         image-rendering: pixelated;
         image-rendering: crisp-edges;
         background: #000;
