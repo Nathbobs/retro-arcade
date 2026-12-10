@@ -323,7 +323,7 @@ function updatePlayer(dt) {
 
 function activatePowerCore() {
   for (const d of drones) {
-    if (d.mode === 'active' || d.mode === 'exiting') {
+    if (d.mode === 'active' || d.mode === 'exiting' || d.mode === 'pen') {
       d.vulnTimer = VULN_DURATION;
       if (d.mode === 'active') {
         d.dx = -d.dx;
