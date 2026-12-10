@@ -129,13 +129,15 @@ function hasGroundUnder(x, w) {
 }
 
 function findSafeRespawnX(preferredX) {
+  const dropTime = Math.sqrt((2 * 36) / GRAVITY);
+  const scrollMargin = state.scrollSpeed * dropTime + 16;
   let bestX = null;
   let bestDist = Infinity;
 
   for (let i = 0; i < state.ground.length; i++) {
     const seg = state.ground[i];
     const minX = Math.max(20, seg.x + 8);
-    const maxX = Math.min(W - 60, seg.x + seg.w - PLAYER_W - 8);
+    const maxX = Math.min(W - 60, seg.x + seg.w - PLAYER_W - scrollMargin);
     if (minX <= maxX) {
       const clamped = Math.max(minX, Math.min(maxX, preferredX));
       const d = Math.abs(clamped - preferredX);
@@ -148,8 +150,8 @@ function findSafeRespawnX(preferredX) {
 
   if (bestX !== null) return bestX;
 
-  // Fallback: ensure a solid segment exists near the player
-  state.ground.push({ x: 24, w: 120 });
+  // Fallback: ensure a solid segment exists with enough runway for the drop
+  state.ground.push({ x: 24, w: Math.ceil(120 + scrollMargin) });
   return 56;
 }
 
