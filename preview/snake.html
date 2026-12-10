@@ -22,8 +22,8 @@
       canvas {
         width: min(960px, 100vw, calc((100vh - 80px) * 4 / 3));
         height: auto;
-        image-rendering: pixelated;
         image-rendering: crisp-edges;
+        image-rendering: pixelated;
         background: #000;
         box-shadow: 0 0 24px #2bff8844;
       }
@@ -53,7 +53,8 @@
       const status = document.getElementById('status');
 
       const input = { up: false, down: false, left: false, right: false, a: false, b: false };
-      const tapped = {};
+      const tapQueue = [];
+      let lastTap = null;
       const keyMap = {
         ArrowUp: 'up',
         ArrowDown: 'down',
@@ -66,13 +67,15 @@
       function restart() {
         game.init(ctx, W, H);
         status.textContent = '';
+        tapQueue.length = 0;
+        lastTap = null;
       }
 
       window.addEventListener('keydown', (e) => {
         const name = keyMap[e.code];
         if (name) {
           input[name] = true;
-          tapped[name] = true;
+          if (!e.repeat) tapQueue.push(name);
           e.preventDefault();
         } else if (e.code === 'Enter' && game.over) {
           restart();
@@ -94,10 +97,14 @@
       function frame(now) {
         const dt = (now - last) / 1000;
         last = now;
+        // Deliver one tap per frame, in press order, so same-frame taps keep their order.
         const frameInput = { ...input };
-        for (const k in tapped) {
-          frameInput[k] = true;
-          delete tapped[k];
+        for (const k of tapQueue) frameInput[k] = false;
+        if (tapQueue.length && tapQueue[0] !== lastTap) {
+          lastTap = tapQueue.shift();
+          frameInput[lastTap] = true;
+        } else {
+          lastTap = null;
         }
         game.update(dt, frameInput);
         game.draw(ctx);
