@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SNAKE — preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #050505;
+        color: #5cf3ff;
+        font-family: monospace;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+      canvas {
+        width: min(960px, 100vw, calc((100vh - 80px) * 4 / 3));
+        height: auto;
+        image-rendering: crisp-edges;
+        image-rendering: pixelated;
+        background: #000;
+        box-shadow: 0 0 24px #2bff8844;
+      }
+      #status {
+        min-height: 1.4em;
+        font-size: 18px;
+        color: #ff3fb4;
+      }
+      #help {
+        font-size: 12px;
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="screen" width="320" height="240"></canvas>
+    <div id="status"></div>
+    <div id="help">Arrows: move · Z: A · X: B · Enter: restart</div>
+    <script type="module">
+      import game from '../src/games/snake.js';
+
+      const W = 320;
+      const H = 240;
+      const canvas = document.getElementById('screen');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const status = document.getElementById('status');
+
+      const input = { up: false, down: false, left: false, right: false, a: false, b: false };
+      const tapQueue = [];
+      let lastTap = null;
+      const keyMap = {
+        ArrowUp: 'up',
+        ArrowDown: 'down',
+        ArrowLeft: 'left',
+        ArrowRight: 'right',
+        KeyZ: 'a',
+        KeyX: 'b',
+      };
+
+      function restart() {
+        game.init(ctx, W, H);
+        status.textContent = '';
+        tapQueue.length = 0;
+        lastTap = null;
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const name = keyMap[e.code];
+        if (name) {
+          input[name] = true;
+          if (!e.repeat) tapQueue.push(name);
+          e.preventDefault();
+        } else if (e.code === 'Enter' && game.over) {
+          restart();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        const name = keyMap[e.code];
+        if (name) {
+          input[name] = false;
+          e.preventDefault();
+        }
+      });
+      window.addEventListener('blur', () => {
+        for (const k in input) input[k] = false;
+      });
+
+      restart();
+      let last = performance.now();
+      function frame(now) {
+        const dt = (now - last) / 1000;
+        last = now;
+        // Deliver one tap per frame, in press order, so same-frame taps keep their order.
+        const frameInput = { ...input };
+        for (const k of tapQueue) frameInput[k] = false;
+        if (tapQueue.length && tapQueue[0] !== lastTap) {
+          lastTap = tapQueue.shift();
+          frameInput[lastTap] = true;
+        } else {
+          lastTap = null;
+        }
+        game.update(dt, frameInput);
+        game.draw(ctx);
+        if (game.over) {
+          status.textContent = `GAME OVER — score: ${game.score} — press Enter to restart`;
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
