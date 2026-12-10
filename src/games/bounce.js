@@ -57,6 +57,7 @@ function create(canvas, { input } = {}) {
   let last = 0;
   let acc = 0;
   let prevA = false;
+  let pendingA = false;
 
   function reset() {
     state = {
@@ -241,11 +242,11 @@ function create(canvas, { input } = {}) {
     last = t;
     acc += elapsed;
     const keys = readInput() || {};
-    let aPressed = !!keys.a && !prevA;
+    if (keys.a && !prevA) pendingA = true;
     prevA = !!keys.a;
     while (acc >= STEP) {
-      update(STEP, keys, aPressed);
-      aPressed = false;
+      update(STEP, keys, pendingA);
+      pendingA = false;
       acc -= STEP;
     }
     render();
