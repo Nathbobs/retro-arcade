@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BOUNCE — preview</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #aaa; font-family: monospace; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    canvas { width: min(96vw, 960px); aspect-ratio: 4 / 3; image-rendering: pixelated; border: 2px solid #313; }
+  </style>
+</head>
+<body>
+  <canvas id="screen"></canvas>
+  <div>&larr; &rarr; move &middot; Z / Space = A</div>
+  <script type="module">
+    import game from '../src/games/bounce.js';
+
+    const keys = { left: false, right: false, a: false };
+    const tapped = { left: false, right: false, a: false };
+    const map = { ArrowLeft: 'left', ArrowRight: 'right', KeyZ: 'a', Space: 'a' };
+    const set = (down) => (e) => {
+      const k = map[e.code];
+      if (!k) return;
+      keys[k] = down;
+      if (down) tapped[k] = true;
+      e.preventDefault();
+    };
+    addEventListener('keydown', set(true));
+    addEventListener('keyup', set(false));
+
+    // Keep quick taps visible for at least one poll.
+    const readInput = () => {
+      const state = {
+        left: keys.left || tapped.left,
+        right: keys.right || tapped.right,
+        a: keys.a || tapped.a,
+      };
+      tapped.left = tapped.right = tapped.a = false;
+      return state;
+    };
+
+    document.title = `${game.title} — preview`;
+    const instance = game.create(document.getElementById('screen'), { input: readInput });
+    instance.start();
+  </script>
+</body>
+</html>
