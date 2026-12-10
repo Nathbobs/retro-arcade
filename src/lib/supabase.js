@@ -99,10 +99,31 @@ export async function initSupabase() {
         .eq('id', currentUserId)
         .maybeSingle();
 
-      if (!profErr && dbProfile) {
+      if (!profErr && currentProfile?.pendingSync) {
+        const { error: syncErr } = await client
+          .from('profiles')
+          .upsert(
+            { id: currentUserId, username: currentProfile.username, country: currentProfile.country },
+            { onConflict: 'id' }
+          );
+        if (!syncErr) {
+          currentProfile = {
+            username: currentProfile.username,
+            country: currentProfile.country,
+            pendingSync: false,
+          };
+          saveLocalProfile(currentProfile);
+        } else if (syncErr.code === '23505' || syncErr.code === '23514') {
+          currentProfile = dbProfile
+            ? { username: dbProfile.username, country: dbProfile.country || '🌍', pendingSync: false }
+            : null;
+          if (currentProfile) saveLocalProfile(currentProfile);
+        }
+      } else if (!profErr && dbProfile) {
         currentProfile = {
           username: dbProfile.username,
           country: dbProfile.country || '🌍',
+          pendingSync: false,
         };
         saveLocalProfile(currentProfile);
       } else if (!profErr && !dbProfile && currentProfile) {
@@ -110,8 +131,8 @@ export async function initSupabase() {
         const { error: upsertErr } = await client
           .from('profiles')
           .upsert({ id: currentUserId, username: currentProfile.username, country: currentProfile.country });
-        if (upsertErr && upsertErr.code === '23505') {
-          // Local name is taken by another user; prompt name entry
+        if (upsertErr && (upsertErr.code === '23505' || upsertErr.code === '23514')) {
+          // Local name is taken or invalid; prompt name entry
           currentProfile = null;
         }
       }
@@ -134,11 +155,12 @@ export async function saveProfile({ username, country }) {
     return { ok: false, error: '2-16 CHARS REQ' };
   }
 
-  const nextProfile = { username: cleanName, country: cleanCountry };
+  const offlineProfile = { username: cleanName, country: cleanCountry, pendingSync: true };
+  const syncedProfile = { username: cleanName, country: cleanCountry, pendingSync: false };
 
   if (offline || !client || !currentUserId) {
-    currentProfile = nextProfile;
-    saveLocalProfile(nextProfile);
+    currentProfile = offlineProfile;
+    saveLocalProfile(offlineProfile);
     return { ok: true, offline: true, profile: currentProfile };
   }
 
@@ -159,19 +181,19 @@ export async function saveProfile({ username, country }) {
       }
       console.warn('Profile upsert error, saving locally:', error);
       offline = true;
-      currentProfile = nextProfile;
-      saveLocalProfile(nextProfile);
+      currentProfile = offlineProfile;
+      saveLocalProfile(offlineProfile);
       return { ok: true, offline: true, profile: currentProfile };
     }
 
-    currentProfile = nextProfile;
-    saveLocalProfile(nextProfile);
+    currentProfile = syncedProfile;
+    saveLocalProfile(syncedProfile);
     return { ok: true, offline: false, profile: currentProfile };
   } catch (err) {
     console.warn('Profile save failed, continuing offline:', err);
     offline = true;
-    currentProfile = nextProfile;
-    saveLocalProfile(nextProfile);
+    currentProfile = offlineProfile;
+    saveLocalProfile(offlineProfile);
     return { ok: true, offline: true, profile: currentProfile };
   }
 }
