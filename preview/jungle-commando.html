@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" href="data:,">
   <title>JUNGLE COMMANDO — preview</title>
   <style>
     html, body {
@@ -19,10 +20,8 @@
       gap: 10px;
     }
     canvas {
-      width: 960px;
-      height: 720px;
-      max-width: 96vw;
-      max-height: 82vh;
+      width: min(960px, 96vw, calc(82vh * 4 / 3));
+      height: auto;
       aspect-ratio: 4 / 3;
       image-rendering: pixelated;
       border: 2px solid #0d4f3c;
