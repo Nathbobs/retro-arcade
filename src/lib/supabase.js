@@ -25,16 +25,28 @@ if (!offline) {
   }
 }
 
+function codePointLength(str) {
+  return [...str].length;
+}
+
+function sliceCodePoints(str, max) {
+  return [...str].slice(0, max).join('');
+}
+
 function loadLocalProfile() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed.username === 'string' && parsed.username.length >= 2) {
-      return {
-        username: parsed.username.slice(0, 16),
-        country: typeof parsed.country === 'string' ? parsed.country : '🌍',
-      };
+    if (parsed && typeof parsed.username === 'string') {
+      const clean = sliceCodePoints(parsed.username.trim(), 16);
+      if (codePointLength(clean) >= 2) {
+        return {
+          username: clean,
+          country: typeof parsed.country === 'string' ? parsed.country : '🌍',
+          pendingSync: !!parsed.pendingSync,
+        };
+      }
     }
   } catch {
     // ignore storage errors
@@ -114,10 +126,11 @@ export async function initSupabase() {
 }
 
 export async function saveProfile({ username, country }) {
-  const cleanName = String(username || '').trim().slice(0, 16);
+  const cleanName = sliceCodePoints(String(username || '').trim(), 16);
   const cleanCountry = String(country || '🌍').trim();
+  const charLen = codePointLength(cleanName);
 
-  if (cleanName.length < 2 || cleanName.length > 16) {
+  if (charLen < 2 || charLen > 16) {
     return { ok: false, error: '2-16 CHARS REQ' };
   }
 
@@ -140,6 +153,9 @@ export async function saveProfile({ username, country }) {
     if (error) {
       if (error.code === '23505' || /unique/i.test(error.message || '')) {
         return { ok: false, error: 'NAME TAKEN' };
+      }
+      if (error.code === '23514' || /check constraint/i.test(error.message || '')) {
+        return { ok: false, error: '2-16 CHARS REQ' };
       }
       console.warn('Profile upsert error, saving locally:', error);
       offline = true;
